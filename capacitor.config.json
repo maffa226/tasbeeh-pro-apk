@@ -1,0 +1,16 @@
+{
+  "appId": "com.affan.tasbeehpro",
+  "appName": "Tasbeeh Pro",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": false
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_launcher",
+      "iconColor": "#E8C66D",
+      "sound": "adhan.mp3"
+    }
+  }
+}
