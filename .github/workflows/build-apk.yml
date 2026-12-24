@@ -1,0 +1,157 @@
+name: Build Tasbeeh Pro v3.1 Beta Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Add Android platform & sync
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Set Android versionName 3.1 Beta (versionCode 31)
+        run: |
+          python3 - << 'PYEOF'
+          p = "android/app/build.gradle"
+          with open(p, "r", encoding="utf-8") as f:
+              g = f.read()
+          import re
+          g = re.sub(r'versionCode\s+\d+', 'versionCode 31', g)
+          g = re.sub(r'versionName\s+"[^"]+"', 'versionName "3.1 Beta"', g)
+          with open(p, "w", encoding="utf-8") as f:
+              f.write(g)
+          PYEOF
+
+      - name: Apply Emerald Tasbeeh Glow App Icons
+        run: |
+          cp -r icons/mipmap-* android/app/src/main/res/
+          cat > android/app/src/main/res/values/ic_launcher_background.xml << 'XMLEOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <color name="ic_launcher_background">#061A14</color>
+          </resources>
+          XMLEOF
+
+      - name: Bundle Adhan MP3 into res/raw/adhan.mp3
+        run: |
+          mkdir -p android/app/src/main/res/raw
+          cp resources/adhan.mp3 android/app/src/main/res/raw/adhan.mp3
+          ls -lh android/app/src/main/res/raw/adhan.mp3
+
+      - name: Inject Background Adhan NotificationChannel into MainActivity
+        run: |
+          python3 - << 'PYEOF'
+          import os, glob
+          hits = glob.glob("android/app/src/main/java/**/MainActivity.java", recursive=True)
+          if not hits:
+              raise SystemExit("MainActivity.java not found")
+          path = hits[0]
+          with open(path, "r", encoding="utf-8") as f:
+              code = f.read()
+          if "tasbeeh-adhan-v31" not in code:
+              imports = '''import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.media.AudioAttributes;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+'''
+              code = code.replace("public class MainActivity", imports + "\npublic class MainActivity", 1)
+              method = '''
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Uri adhanUri = Uri.parse("android.resource://" + getPackageName() + "/raw/adhan");
+            AudioAttributes audioAttrs = new AudioAttributes.Builder()
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .setUsage(AudioAttributes.USAGE_ALARM)
+                .build();
+            NotificationChannel ch = new NotificationChannel(
+                "tasbeeh-adhan-v31",
+                "Prayer Time Adhan (Background)",
+                NotificationManager.IMPORTANCE_HIGH
+            );
+            ch.setDescription("Full Adhan alarm sound at Prayer times even when app is in background");
+            ch.setSound(adhanUri, audioAttrs);
+            ch.enableVibration(true);
+            ch.enableLights(true);
+            ch.setLockscreenVisibility(android.app.Notification.VISIBILITY_PUBLIC);
+            NotificationManager nm = getSystemService(NotificationManager.class);
+            if (nm != null) nm.createNotificationChannel(ch);
+        }
+    }
+'''
+              idx = code.rfind("}")
+              code = code[:idx] + method + "}\n"
+              with open(path, "w", encoding="utf-8") as f:
+                  f.write(code)
+          print("Patched MainActivity.java:", path)
+          PYEOF
+
+      - name: Inject required Android permissions (Exact Alarm + Background)
+        run: |
+          python3 - << 'PYEOF'
+          path = "android/app/src/main/AndroidManifest.xml"
+          with open(path, "r", encoding="utf-8") as f:
+              xml = f.read()
+          perms = '''
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+              <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+              <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+              <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+              <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+              <uses-permission android:name="android.permission.VIBRATE" />
+              <uses-permission android:name="android.permission.WAKE_LOCK" />
+              <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+              <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+              <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+              <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+          '''
+          if "POST_NOTIFICATIONS" not in xml:
+              xml = xml.replace("<application", perms + "\n    <application", 1)
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(xml)
+          PYEOF
+
+      - name: Build Debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tasbeeh-Pro-v3.1-Beta-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
