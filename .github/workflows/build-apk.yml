@@ -76,39 +76,42 @@ jobs:
           with open(path, "r", encoding="utf-8") as f:
               code = f.read()
           if "tasbeeh-adhan-v31" not in code:
-              imports = '''import android.app.NotificationChannel;
-import android.app.NotificationManager;
-import android.media.AudioAttributes;
-import android.net.Uri;
-import android.os.Build;
-import android.os.Bundle;
-'''
+              imports = "\n".join([
+                  "import android.app.NotificationChannel;",
+                  "import android.app.NotificationManager;",
+                  "import android.media.AudioAttributes;",
+                  "import android.net.Uri;",
+                  "import android.os.Build;",
+                  "import android.os.Bundle;",
+              ]) + "\n"
               code = code.replace("public class MainActivity", imports + "\npublic class MainActivity", 1)
-              method = '''
-    @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            Uri adhanUri = Uri.parse("android.resource://" + getPackageName() + "/raw/adhan");
-            AudioAttributes audioAttrs = new AudioAttributes.Builder()
-                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                .setUsage(AudioAttributes.USAGE_ALARM)
-                .build();
-            NotificationChannel ch = new NotificationChannel(
-                "tasbeeh-adhan-v31",
-                "Prayer Time Adhan (Background)",
-                NotificationManager.IMPORTANCE_HIGH
-            );
-            ch.setDescription("Full Adhan alarm sound at Prayer times even when app is in background");
-            ch.setSound(adhanUri, audioAttrs);
-            ch.enableVibration(true);
-            ch.enableLights(true);
-            ch.setLockscreenVisibility(android.app.Notification.VISIBILITY_PUBLIC);
-            NotificationManager nm = getSystemService(NotificationManager.class);
-            if (nm != null) nm.createNotificationChannel(ch);
-        }
-    }
-'''
+              method = "\n".join([
+                  "",
+                  "    @Override",
+                  "    public void onCreate(Bundle savedInstanceState) {",
+                  "        super.onCreate(savedInstanceState);",
+                  "        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {",
+                  '            Uri adhanUri = Uri.parse("android.resource://" + getPackageName() + "/raw/adhan");',
+                  "            AudioAttributes audioAttrs = new AudioAttributes.Builder()",
+                  "                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)",
+                  "                .setUsage(AudioAttributes.USAGE_ALARM)",
+                  "                .build();",
+                  "            NotificationChannel ch = new NotificationChannel(",
+                  '                "tasbeeh-adhan-v31",',
+                  '                "Prayer Time Adhan (Background)",',
+                  "                NotificationManager.IMPORTANCE_HIGH",
+                  "            );",
+                  '            ch.setDescription("Full Adhan alarm sound at Prayer times even when app is in background");',
+                  "            ch.setSound(adhanUri, audioAttrs);",
+                  "            ch.enableVibration(true);",
+                  "            ch.enableLights(true);",
+                  "            ch.setLockscreenVisibility(android.app.Notification.VISIBILITY_PUBLIC);",
+                  "            NotificationManager nm = getSystemService(NotificationManager.class);",
+                  "            if (nm != null) nm.createNotificationChannel(ch);",
+                  "        }",
+                  "    }",
+                  "",
+              ])
               idx = code.rfind("}")
               code = code[:idx] + method + "}\n"
               with open(path, "w", encoding="utf-8") as f:
@@ -122,23 +125,25 @@ import android.os.Bundle;
           path = "android/app/src/main/AndroidManifest.xml"
           with open(path, "r", encoding="utf-8") as f:
               xml = f.read()
-          perms = '''
-              <uses-permission android:name="android.permission.INTERNET" />
-              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-              <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
-              <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-              <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
-              <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
-              <uses-permission android:name="android.permission.VIBRATE" />
-              <uses-permission android:name="android.permission.WAKE_LOCK" />
-              <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-              <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-              <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
-              <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-              <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-          '''
+          perms = "\n".join([
+              "",
+              '    <uses-permission android:name="android.permission.INTERNET" />',
+              '    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />',
+              '    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />',
+              '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />',
+              '    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />',
+              '    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />',
+              '    <uses-permission android:name="android.permission.VIBRATE" />',
+              '    <uses-permission android:name="android.permission.WAKE_LOCK" />',
+              '    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />',
+              '    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />',
+              '    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />',
+              '    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />',
+              '    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />',
+              "",
+          ])
           if "POST_NOTIFICATIONS" not in xml:
-              xml = xml.replace("<application", perms + "\n    <application", 1)
+              xml = xml.replace("<application", perms + "<application", 1)
           with open(path, "w", encoding="utf-8") as f:
               f.write(xml)
           PYEOF
