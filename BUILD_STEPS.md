@@ -1,18 +1,15 @@
-# Tasbeeh Counter Pro v3.1 Beta — Android APK Build Guide
+# Tasbeeh Counter Pro v3.1.2 Beta — Android APK Build Steps (GitHub Actions)
 
-## What's New in v3.1 Beta
-- **Real Background Adhan Alarm**: Embedded `resources/adhan.mp3` bundled directly into `android/app/src/main/res/raw/adhan.mp3` with a high-priority `tasbeeh-adhan-v31` Android NotificationChannel (`USAGE_ALARM`) so Adhan plays even when the app is closed or phone is locked.
-- **Full Theme Sync**: Every card (`.tp-data-card`, `.tp-feature-card`, `.tp-about-card`, Feedback, Admin Chat, Notifications, Hijri Moon pill) now follows the active theme.
-- **Quran Priority Order**: Page 1 (Al-Fatihah) → Yaseen → Ar-Rahman → Al-Waqiah → Al-Mulk → Al-Muzzammil → Al-Kafirun → Al-Ikhlas → Al-Falaq → An-Nas → remaining Surahs.
-- **Ruku Count & Mushaf Ain (`ع`)**: Total Ruku count shown per Surah + circular `ع` marker at every Ruku end.
-- **5 New 1-Tap Quick Cards**: Ayat-ul-Kursi, Surah Al-Baqarah Akhri 2 Ayats, Durood-e-Taj, Durood-e-Tunjina, Durood Sharif Qabristan (with Arabic, Urdu Translation & Fazeelat).
+## What's Inside
+- Latest fixed `www/index.html` (Waveform Voice Notes, Image Preview + Caption + Download, Red Backup Placeholders, Secret User Delete, 1-Click Version, 3 Backup Buttons saving to `Documents/Tasbeeh Backups/`, Duplicate Adhan Fix, Strict Notification Privacy, Support Chat crash fix)
+- Official new **Tasbeeh Pro App Icon** in all Android densities (`mdpi` to `xxxhdpi`)
+- Bundled `resources/adhan.mp3` background Adhan alarm
+- Android permissions: `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`, `READ_MEDIA_IMAGES`, plus `@capacitor/filesystem` & `@capacitor/local-notifications`
 
-## Build APK on GitHub Actions (No PC needed)
-1. Upload/extract this ZIP to your GitHub repo (`main` branch).
-2. Open the **Actions** tab → select **Build Tasbeeh Pro v3.1 Beta Android APK**.
-3. Wait ~3 minutes and download **`Tasbeeh-Pro-v3.1-Beta-APK`**.
-
-## On Android Phone (For Reliable Background Adhan)
-1. Allow **Notifications** permission when prompted.
-2. Allow **Alarms & reminders** (`SCHEDULE_EXACT_ALARM`) in App Info.
-3. Set Battery usage to **Unrestricted** so Android doesn't kill scheduled Adhan alarms.
+## 5-Minute GitHub Actions Build Steps
+1. Open GitHub and create a new repository (e.g. `tasbeeh-pro-apk`).
+2. Extract this ZIP completely on your PC/mobile.
+3. Upload **all extracted files and folders** (make sure `.github/workflows/build-apk.yml` is included!) to the root of your repo and commit to `main`.
+4. Go to the **Actions** tab in your GitHub repo — the workflow **Build Tasbeeh Pro v3.1.2 Beta Android APK** will start automatically (takes ~3–5 minutes).
+5. Once you see the green tick (`✓`), click the workflow run, scroll down to **Artifacts**, and download your signed/debug **APK**!
+6. Install the APK on your Android phone (allow *Install from unknown sources* if prompted).

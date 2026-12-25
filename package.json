@@ -1,8 +1,8 @@
 {
   "name": "tasbeeh-pro-android",
-  "version": "3.1.0-beta",
+  "version": "3.1.2-beta",
   "private": true,
-  "description": "Tasbeeh Counter Pro v3.1 Beta — Offline Quran, Tasbeeh, Adhkar & Background Adhan Prayer Alarm Android APK",
+  "description": "Tasbeeh Counter Pro v3.1.2 Beta \u2014 Offline Quran, Daily Card Poster, Background Adhan & Tasbeeh Backups",
   "scripts": {
     "sync": "npx cap sync android",
     "open": "npx cap open android"
@@ -11,8 +11,7 @@
     "@capacitor/core": "^6.1.2",
     "@capacitor/android": "^6.1.2",
     "@capacitor/local-notifications": "^6.1.0",
-    "@capacitor/filesystem": "^6.0.1",
-    "@capacitor/share": "^6.0.1"
+    "@capacitor/filesystem": "^6.0.3"
   },
   "devDependencies": {
     "@capacitor/cli": "^6.1.2"
